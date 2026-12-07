@@ -1,0 +1,44 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# MemoryCapture can leave large dumps in the root folder
+MemoryCapture*/
+
+# Visual Studio / VS Code / JetBrains Rider / IDE folders
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Builds & archives
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Crashlytics / OS junk
+sysinfo.txt
+Thumbs.db
+Desktop.ini
