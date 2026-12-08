@@ -4,6 +4,7 @@ using UnityEngine;
 public class PlayerHealth : NetworkBehaviour
 {
     [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private Vector3 respawnPosition = new Vector3(0f, 1.5f, 0f);
 
     public NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(
         100f,
@@ -26,6 +27,25 @@ public class PlayerHealth : NetworkBehaviour
         {
             CurrentHealth.Value = maxHealth;
         }
+
+        CurrentHealth.OnValueChanged += HandleHealthChanged;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        CurrentHealth.OnValueChanged -= HandleHealthChanged;
+    }
+
+    private void HandleHealthChanged(float previousValue, float newValue)
+    {
+        if (newValue < previousValue)
+        {
+            Debug.Log($"[Player {OwnerClientId}] Took damage! HP: {previousValue} -> {newValue}");
+        }
+        else if (newValue > previousValue && previousValue <= 0f)
+        {
+            Debug.Log($"[Player {OwnerClientId}] Respawned with {newValue} HP.");
+        }
     }
 
     public void TakeHit(float damage, Vector3 knockbackImpulse)
@@ -41,7 +61,6 @@ public class PlayerHealth : NetworkBehaviour
         }
         else if (cc != null)
         {
-            // CharacterController doesn't use Rigidbody forces; apply a brief move impulse
             cc.Move(knockbackImpulse * 0.05f);
         }
         else
@@ -51,8 +70,7 @@ public class PlayerHealth : NetworkBehaviour
 
         if (CurrentHealth.Value <= 0f)
         {
-            // Basic respawn back to arena center for testing
-            transform.position = new Vector3(0f, 1.5f, 0f);
+            transform.position = respawnPosition;
             CurrentHealth.Value = maxHealth;
         }
     }

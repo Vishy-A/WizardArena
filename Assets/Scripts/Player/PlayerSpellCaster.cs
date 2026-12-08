@@ -5,10 +5,11 @@ using UnityEngine.InputSystem;
 public class PlayerSpellCaster : NetworkBehaviour
 {
     [SerializeField] private NetworkObject fireballPrefab;
-    [SerializeField] private float castCooldown = 0.45f;
+    [SerializeField] private float castCooldown = 0.75f;
     [SerializeField] private float spawnForwardOffset = 1.1f;
     [SerializeField] private float spawnHeightOffset = 1.0f;
 
+    private float nextLocalCastTime = 0f;
     private float lastServerCastTime = -10f;
 
     private void Update()
@@ -16,16 +17,13 @@ public class PlayerSpellCaster : NetworkBehaviour
         if (!IsOwner)
             return;
 
-        bool castPressed = false;
+        bool castPressed =
+            (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
+            (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame);
 
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            castPressed = true;
-
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-            castPressed = true;
-
-        if (castPressed)
+        if (castPressed && Time.time >= nextLocalCastTime)
         {
+            nextLocalCastTime = Time.time + castCooldown;
             CastFireballServerRpc();
         }
     }
