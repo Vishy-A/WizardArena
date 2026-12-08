@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 693175858435523181}
   - component: {fileID: 1739770238279641527}
   - component: {fileID: -3786323773660096132}
+  - component: {fileID: 8654993846578663324}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -226,4 +227,23 @@ MonoBehaviour:
   fireballPrefab: {fileID: 1966143409126108693, guid: 9e90e28c704644840bbd28691ae8888f, type: 3}
   castCooldown: 0.45
   spawnForwardOffset: 1.1
-  spawnHeightOffset: 1
+  spawnHeightOffset: 0.8
+--- !u!114 &8654993846578663324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8879261173865476327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08ea12e7ede10cd489ac8958732d4df7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxHealth: 100
+  CurrentHealth:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 100
