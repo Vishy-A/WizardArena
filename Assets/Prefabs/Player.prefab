@@ -287,6 +287,7 @@ GameObject:
   - component: {fileID: 1739770238279641527}
   - component: {fileID: -3786323773660096132}
   - component: {fileID: 8654993846578663324}
+  - component: {fileID: 2884258110222710559}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -404,7 +405,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2313313111
+  GlobalObjectIdHash: 3987141384
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -433,9 +434,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SimplePlayerMove
   ShowTopMostFoldoutHeaderGroup: 1
   moveSpeed: 6
+  jumpSpeed: 7.5
   gravity: -20
-  cameraHeight: 1.6
-  cameraDistance: 4.5
+  eyeHeight: 1.3
+  mouseSensitivity: 0.15
+  maxPitchAngle: 85
 --- !u!114 &1739770238279641527
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -495,10 +498,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSpellCaster
   ShowTopMostFoldoutHeaderGroup: 1
+  playerMana: {fileID: 2884258110222710559}
+  playerHealth: {fileID: 0}
   fireballPrefab: {fileID: 1966143409126108693, guid: 9e90e28c704644840bbd28691ae8888f, type: 3}
-  castCooldown: 1
+  fireballManaCost: 25
+  fireballCooldown: 0.75
   spawnForwardOffset: 1.1
   spawnHeightOffset: 0.8
+  maxAimDistance: 150
+  aimRaycastMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &8654993846578663324
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -513,8 +523,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   ShowTopMostFoldoutHeaderGroup: 1
   maxHealth: 100
+  respawnDelay: 2.5
   respawnPosition: {x: 0, y: 1.5, z: 0}
   CurrentHealth:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 100
+  IsDead:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+--- !u!114 &2884258110222710559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8879261173865476327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e99fcf5180d32004d8955bea118ab4f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMana
+  ShowTopMostFoldoutHeaderGroup: 1
+  baseMaxMana: 100
+  baseRegenPerSecond: 8
+  enableTimeScaling: 1
+  checkpointIntervalSeconds: 60
+  maxManaBonusPerCheckpoint: 25
+  regenBonusPerCheckpoint: 2
+  CurrentMana:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 100
+  MaxMana:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
