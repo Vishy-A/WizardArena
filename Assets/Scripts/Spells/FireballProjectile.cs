@@ -54,15 +54,13 @@ public class FireballProjectile : NetworkBehaviour
             return;
 
         PlayerHealth targetHealth = other.GetComponentInParent<PlayerHealth>();
-        //Debug.Log($"[Fireball] Hit '{other.name}' | Root: '{other.transform.root.name}' | HasHealth: {targetHealth != null} | HealthAfter: {(targetHealth != null ? targetHealth.CurrentHealth.Value : -1f)}");
-
-        if (targetHealth != null)
+        if (targetHealth != null && !targetHealth.IsDead.Value)
         {
             Vector3 pushDir = transform.forward;
             pushDir.y = 0.25f;
             pushDir.Normalize();
 
-            targetHealth.TakeHit(damage, pushDir * knockbackForce);
+            targetHealth.TakeHit(damage, pushDir * knockbackForce, "Fireball");
         }
 
         if (NetworkObject != null && NetworkObject.IsSpawned)

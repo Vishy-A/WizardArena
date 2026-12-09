@@ -1,12 +1,15 @@
 using System.Collections;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
 public class PlayerHealth : NetworkBehaviour
 {
+    [Header("Health & Respawn")]
     [SerializeField] private float maxHealth = 100f;
     [SerializeField] private float respawnDelay = 2.5f;
     [SerializeField] private Vector3 respawnPosition = new Vector3(0f, 1.5f, 0f);
+    [SerializeField] private Transform[] spawnPoints;
 
     public NetworkVariable<float> CurrentHealth = new NetworkVariable<float>(
         100f,
@@ -16,6 +19,12 @@ public class PlayerHealth : NetworkBehaviour
 
     public NetworkVariable<bool> IsDead = new NetworkVariable<bool>(
         false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
+    public NetworkVariable<FixedString64Bytes> LastDeathCause = new NetworkVariable<FixedString64Bytes>(
+        "",
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
@@ -30,8 +39,8 @@ public class PlayerHealth : NetworkBehaviour
     {
         rb = GetComponent<Rigidbody>();
         cc = GetComponent<CharacterController>();
-        colliders = GetComponentsInChildren<Collider>();
-        renderers = GetComponentsInChildren<Renderer>();
+        colliders = GetComponentsInChildren<Collider>(true);
+        renderers = GetComponentsInChildren<Renderer>(true);
     }
 
     public override void OnNetworkSpawn()
@@ -40,16 +49,24 @@ public class PlayerHealth : NetworkBehaviour
         {
             CurrentHealth.Value = maxHealth;
             IsDead.Value = false;
+            LastDeathCause.Value = "";
         }
 
         CurrentHealth.OnValueChanged += HandleHealthChanged;
         IsDead.OnValueChanged += HandleDeadChanged;
+        ApplyDeadVisuals(IsDead.Value);
     }
 
     public override void OnNetworkDespawn()
     {
         CurrentHealth.OnValueChanged -= HandleHealthChanged;
         IsDead.OnValueChanged -= HandleDeadChanged;
+
+        if (respawnRoutine != null)
+        {
+            StopCoroutine(respawnRoutine);
+            respawnRoutine = null;
+        }
     }
 
     private void HandleHealthChanged(float previousValue, float newValue)
@@ -62,11 +79,11 @@ public class PlayerHealth : NetworkBehaviour
 
     private void HandleDeadChanged(bool previousDead, bool isDead)
     {
-        SetPlayerVisibleAndCollidable(!isDead);
+        ApplyDeadVisuals(isDead);
 
         if (!previousDead && isDead)
         {
-            Debug.Log($"[Player {OwnerClientId}] Eliminated! Respawning in {respawnDelay}s...");
+            Debug.Log($"[Player {OwnerClientId}] Defeated ({LastDeathCause.Value}). Respawning in {respawnDelay:F1}s...");
         }
         else if (previousDead && !isDead)
         {
@@ -74,8 +91,10 @@ public class PlayerHealth : NetworkBehaviour
         }
     }
 
-    private void SetPlayerVisibleAndCollidable(bool active)
+    private void ApplyDeadVisuals(bool isDead)
     {
+        bool active = !isDead;
+
         foreach (Renderer r in renderers)
         {
             if (r != null)
@@ -87,14 +106,9 @@ public class PlayerHealth : NetworkBehaviour
             if (c != null)
                 c.enabled = active;
         }
-
-        if (cc != null)
-        {
-            cc.enabled = active;
-        }
     }
 
-    public void TakeHit(float damage, Vector3 knockbackImpulse)
+    public void TakeHit(float damage, Vector3 knockbackImpulse, string sourceName = "Spell")
     {
         if (!IsServer || IsDead.Value)
             return;
@@ -105,7 +119,7 @@ public class PlayerHealth : NetworkBehaviour
         {
             rb.AddForce(knockbackImpulse, ForceMode.Impulse);
         }
-        else if (cc != null)
+        else if (cc != null && cc.enabled)
         {
             cc.Move(knockbackImpulse * 0.05f);
         }
@@ -114,20 +128,68 @@ public class PlayerHealth : NetworkBehaviour
             transform.position += knockbackImpulse * 0.05f;
         }
 
-        if (CurrentHealth.Value <= 0f && respawnRoutine == null)
+        if (CurrentHealth.Value <= 0f)
         {
-            IsDead.Value = true;
-            respawnRoutine = StartCoroutine(RespawnAfterDelay());
+            TriggerDeath(sourceName);
         }
+    }
+
+    public void KillPlayer(string cause)
+    {
+        if (!IsServer || IsDead.Value)
+            return;
+
+        CurrentHealth.Value = 0f;
+        TriggerDeath(cause);
+    }
+
+    private void TriggerDeath(string cause)
+    {
+        if (respawnRoutine != null)
+            return;
+
+        LastDeathCause.Value = new FixedString64Bytes(string.IsNullOrWhiteSpace(cause) ? "Unknown Cause" : cause);
+        IsDead.Value = true;
+        respawnRoutine = StartCoroutine(RespawnAfterDelay());
     }
 
     private IEnumerator RespawnAfterDelay()
     {
         yield return new WaitForSeconds(respawnDelay);
 
-        transform.position = respawnPosition;
+        Vector3 targetPos = GetRespawnPosition();
+
+        if (cc != null)
+            cc.enabled = false;
+
+        transform.position = targetPos;
+
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        if (cc != null)
+            cc.enabled = true;
+
         CurrentHealth.Value = maxHealth;
+        LastDeathCause.Value = "";
         IsDead.Value = false;
         respawnRoutine = null;
+    }
+
+    private Vector3 GetRespawnPosition()
+    {
+        if (spawnPoints != null && spawnPoints.Length > 0)
+        {
+            int index = Random.Range(0, spawnPoints.Length);
+            if (spawnPoints[index] != null)
+            {
+                return spawnPoints[index].position;
+            }
+        }
+
+        return respawnPosition;
     }
 }
