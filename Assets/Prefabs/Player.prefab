@@ -288,6 +288,8 @@ GameObject:
   - component: {fileID: -3786323773660096132}
   - component: {fileID: 8654993846578663324}
   - component: {fileID: 2884258110222710559}
+  - component: {fileID: 5875304034045526481}
+  - component: {fileID: 1900552377959286092}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -500,6 +502,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   playerMana: {fileID: 2884258110222710559}
   playerHealth: {fileID: 0}
+  slotLoadout: {fileID: 0}
   fireballPrefab: {fileID: 1966143409126108693, guid: 9e90e28c704644840bbd28691ae8888f, type: 3}
   fireballManaCost: 25
   fireballCooldown: 0.75
@@ -525,6 +528,7 @@ MonoBehaviour:
   maxHealth: 100
   respawnDelay: 2.5
   respawnPosition: {x: 0, y: 1.5, z: 0}
+  spawnPoints: []
   CurrentHealth:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -535,6 +539,78 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  LastDeathCause:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue:
+      utf8LengthInBytes: 0
+      bytes:
+        offset0000:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        offset0016:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        offset0032:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        byte0048: 0
+        byte0049: 0
+        byte0050: 0
+        byte0051: 0
+        byte0052: 0
+        byte0053: 0
+        byte0054: 0
+        byte0055: 0
+        byte0056: 0
+        byte0057: 0
+        byte0058: 0
+        byte0059: 0
+        byte0060: 0
+        byte0061: 0
 --- !u!114 &2884258110222710559
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -564,3 +640,44 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 100
+--- !u!114 &5875304034045526481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8879261173865476327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 616ec9ebec894fe4eb1ad4b793509123, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IceWallController
+  ShowTopMostFoldoutHeaderGroup: 1
+  playerMana: {fileID: 0}
+  playerHealth: {fileID: 0}
+  slotLoadout: {fileID: 0}
+  iceWallPrefab: {fileID: 7354293456561198945, guid: f5d035a8c24c240459b28e8dcb334862, type: 3}
+  manaCost: 35
+  cooldown: 2
+  maxPlaceDistance: 14
+  maxShatterDistance: 12
+  placementSurfaceMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  placementGhost: {fileID: 0}
+  shatterPromptText: {fileID: 0}
+  shatterPromptMessage: Click to shatter
+--- !u!114 &1900552377959286092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8879261173865476327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8095f04a9d0f59a429679723cbdf3fdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellSlotLoadout
+  slotSpells: 0100000002000000i
+  selectedSlotIndex: 0

@@ -8,8 +8,9 @@ public class PlayerSpellCaster : NetworkBehaviour
     [Header("References")]
     [SerializeField] private PlayerMana playerMana;
     [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private SpellSlotLoadout slotLoadout;
 
-    [Header("Fireball (Left Click)")]
+    [Header("Fireball")]
     [SerializeField] private NetworkObject fireballPrefab;
     [SerializeField] private float fireballManaCost = 25f;
     [SerializeField] private float fireballCooldown = 0.75f;
@@ -30,6 +31,9 @@ public class PlayerSpellCaster : NetworkBehaviour
 
         if (playerHealth == null)
             playerHealth = GetComponent<PlayerHealth>();
+
+        if (slotLoadout == null)
+            slotLoadout = GetComponent<SpellSlotLoadout>();
     }
 
     private void Update()
@@ -39,6 +43,13 @@ public class PlayerSpellCaster : NetworkBehaviour
 
         if (playerHealth != null && playerHealth.IsDead.Value)
             return;
+
+        if (slotLoadout != null)
+        {
+            slotLoadout.HandleNumberKeySelection(Keyboard.current);
+            if (slotLoadout.ActiveSpell != SpellType.Fireball)
+                return;
+        }
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
